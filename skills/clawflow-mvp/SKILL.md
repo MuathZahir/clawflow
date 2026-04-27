@@ -39,14 +39,14 @@ If that works, use `clawflow ...` for the rest of the workflow.
 If `clawflow` is not on PATH, install it:
 
 ```bash
-npm i -g clawflow
+npm i -g @muathzaher/clawflow
 clawflow --help
 ```
 
 Optional secondary invocation after publish:
 
 ```bash
-npx clawflow --help
+npx @muathzaher/clawflow --help
 ```
 
 Developer-only fallback:
@@ -74,7 +74,7 @@ clawflow session check-app-url --base-url http://127.0.0.1:3100
 2. Install the published CLI if it is missing:
 
 ```bash
-npm i -g clawflow
+npm i -g @muathzaher/clawflow
 clawflow session check-app-url --base-url http://127.0.0.1:3100
 ```
 
@@ -113,7 +113,7 @@ clawflow --help
 ```
 
 ```bash
-npm i -g clawflow
+npm i -g @muathzaher/clawflow
 ```
 
 ```bash

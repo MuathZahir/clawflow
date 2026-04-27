@@ -58,14 +58,14 @@ Clawflow is distributed as a normal npm CLI. Node.js 20 or newer is a hard requi
 Primary install:
 
 ```bash
-npm i -g clawflow
+npm i -g @muathzaher/clawflow
 clawflow --help
 ```
 
 Optional secondary invocation:
 
 ```bash
-npx clawflow --help
+npx @muathzaher/clawflow --help
 ```
 
 Runtime requirements:
@@ -212,13 +212,13 @@ npm run release:check
 
 ```bash
 npm pack
-tar -tf clawflow-<version>.tgz
+tar -tf <packed-tarball>.tgz
 ```
 
 4. In a clean shell, install the tarball and smoke the packaged CLI:
 
 ```bash
-npm i -g ./clawflow-<version>.tgz
+npm i -g ./<packed-tarball>.tgz
 clawflow --help
 clawflow daemon status
 clawflow session check-app-url --base-url http://127.0.0.1:3100

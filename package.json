@@ -1,16 +1,16 @@
 {
-  "name": "clawflow",
+  "name": "@muathzaher/clawflow",
   "version": "0.1.0",
   "type": "module",
   "description": "CLI for agent-connected live validation and repair workflows.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/clawflow/clawflow.git"
+    "url": "git+https://github.com/muathzahir/clawflow.git"
   },
-  "homepage": "https://github.com/clawflow/clawflow#readme",
+  "homepage": "https://github.com/muathzahir/clawflow#readme",
   "bugs": {
-    "url": "https://github.com/clawflow/clawflow/issues"
+    "url": "https://github.com/muathzahir/clawflow/issues"
   },
   "keywords": [
     "clawflow",
@@ -47,6 +47,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.21.0",
+    "@muathzaher/clawflow": "^0.1.0",
     "playwright": "^1.56.0"
   },
   "devDependencies": {
