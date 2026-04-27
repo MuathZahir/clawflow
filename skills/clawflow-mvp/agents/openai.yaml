@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clawflow MVP"
+  short_description: "Use Clawflow to validate agent-built app features."
+  default_prompt: "Use the Clawflow MVP workflow to register expectations, run a managed browser session, inspect issues, generate repros, and validate fixes."

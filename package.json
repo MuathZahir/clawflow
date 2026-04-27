@@ -1,0 +1,60 @@
+{
+  "name": "clawflow",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CLI for agent-connected live validation and repair workflows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clawflow/clawflow.git"
+  },
+  "homepage": "https://github.com/clawflow/clawflow#readme",
+  "bugs": {
+    "url": "https://github.com/clawflow/clawflow/issues"
+  },
+  "keywords": [
+    "clawflow",
+    "cli",
+    "playwright",
+    "browser-automation",
+    "agent",
+    "validation",
+    "testing"
+  ],
+  "bin": {
+    "clawflow": "dist/cli/clawflow.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "clawflow": "node dist/cli/clawflow.js",
+    "clawflow:dev": "tsx src/cli/clawflow.ts",
+    "dev:api": "tsx src/api/server.ts",
+    "dev:mcp": "tsx src/mcp/server.ts",
+    "session:start": "tsx src/cli/start-session.ts",
+    "validation:run": "tsx src/cli/run-validation.ts",
+    "demo:invite": "node examples/invite-demo/server.mjs",
+    "smoke:phase0": "tsx src/cli/smoke-phase0.ts",
+    "smoke:markers": "tsx src/cli/smoke-markers.ts",
+    "smoke:expectations": "tsx src/cli/smoke-expectations.ts",
+    "smoke:mvp": "tsx src/cli/smoke-mvp.ts",
+    "release:check": "npm run build && npm run smoke:phase0 && npm run smoke:markers && npm run smoke:expectations && npm run smoke:mvp && npm pack"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.21.0",
+    "playwright": "^1.56.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

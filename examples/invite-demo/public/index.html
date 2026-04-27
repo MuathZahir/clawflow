@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clawflow Demo Playground</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero panel">
+        <p class="eyebrow">Clawflow MVP Playground</p>
+        <h1>Broken product flows for instrumentation</h1>
+        <p class="intro">
+          This demo app now contains several intentionally broken feature paths so you can add markers with another
+          agent and test whether Clawflow helps with debugging, repro generation, and fix validation.
+        </p>
+
+        <div class="hero-meta">
+          <div>
+            <span class="meta-label">Current route</span>
+            <code id="route-indicator">/</code>
+          </div>
+          <div>
+            <span class="meta-label">Scenario hint</span>
+            <span id="route-hint">Home dashboard with multiple broken flows.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel feature-card" id="invite-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Flow 1</p>
+              <h2>Invite teammate</h2>
+            </div>
+            <span class="badge badge-warning">API success, UI never reaches success</span>
+          </div>
+          <p class="card-copy">
+            Intended behavior: the invite should succeed, the status should become <strong>Invite sent</strong>, and
+            the invited teammate should appear in the list.
+          </p>
+
+          <form id="invite-form" class="stack">
+            <label for="invite-email">Teammate email</label>
+            <input
+              id="invite-email"
+              data-testid="invite-email"
+              name="email"
+              type="email"
+              value="teammate@example.com"
+            />
+            <button data-testid="invite-submit" type="submit">Send invite</button>
+          </form>
+
+          <p id="invite-status" class="status" role="status">Ready</p>
+
+          <div class="subpanel">
+            <p class="subpanel-title">Invited teammates</p>
+            <ul id="invite-list" class="compact-list">
+              <li>alex@example.com</li>
+              <li>sam@example.com</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="panel feature-card" id="project-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Flow 2</p>
+              <h2>Create launch project</h2>
+            </div>
+            <span class="badge badge-warning">API success, wrong data is rendered</span>
+          </div>
+          <p class="card-copy">
+            Intended behavior: the new project name should appear in the launch queue exactly as the user entered it.
+          </p>
+
+          <form id="project-form" class="stack">
+            <label for="project-name">Project name</label>
+            <input
+              id="project-name"
+              data-testid="project-name"
+              name="name"
+              type="text"
+              value="Northstar Mobile Launch"
+            />
+            <button data-testid="project-submit" type="submit">Create project</button>
+          </form>
+
+          <p id="project-status" class="status" role="status">No recent project changes.</p>
+
+          <div class="subpanel">
+            <p class="subpanel-title">Launch queue</p>
+            <ul id="project-list" class="compact-list">
+              <li>Q3 pricing refresh</li>
+              <li>Sales operations hub</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="panel feature-card" id="checkout-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Flow 3</p>
+              <h2>Start hosted checkout</h2>
+            </div>
+            <span class="badge badge-warning">API success, wrong navigation target</span>
+          </div>
+          <p class="card-copy">
+            Intended behavior: the app should redirect to a hosted checkout route after the billing session is created.
+          </p>
+
+          <div class="stack">
+            <button data-testid="checkout-submit" id="checkout-submit" type="button">Upgrade to Pro</button>
+            <p id="checkout-status" class="status" role="status">No checkout session started.</p>
+          </div>
+        </article>
+
+        <article class="panel feature-card" id="export-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Flow 4</p>
+              <h2>Export analytics</h2>
+            </div>
+            <span class="badge badge-critical">API success, frontend throws after success</span>
+          </div>
+          <p class="card-copy">
+            Intended behavior: the export summary should render without any page error after the job is queued.
+          </p>
+
+          <div class="stack">
+            <button data-testid="export-submit" id="export-submit" type="button">Queue export</button>
+            <p id="export-status" class="status" role="status">No export job queued.</p>
+            <div id="export-summary" class="subpanel muted">Awaiting export results.</div>
+          </div>
+        </article>
+
+        <article class="panel feature-card" id="support-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Flow 5</p>
+              <h2>Restore support replay</h2>
+            </div>
+            <span class="badge badge-error">Server failure</span>
+          </div>
+          <p class="card-copy">
+            Intended behavior: the replay should restore successfully and show a confirmation. The demo backend returns a
+            failing API response instead.
+          </p>
+
+          <div class="stack">
+            <button data-testid="support-submit" id="support-submit" type="button">Restore replay</button>
+            <p id="support-status" class="status" role="status">Replay restore has not started.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
