@@ -42,15 +42,27 @@
     "smoke:phase0": "tsx src/cli/smoke-phase0.ts",
     "smoke:markers": "tsx src/cli/smoke-markers.ts",
     "smoke:expectations": "tsx src/cli/smoke-expectations.ts",
+    "smoke:daemon": "tsx src/cli/smoke-daemon.ts",
+    "smoke:verify": "tsx src/cli/smoke-verify.ts",
     "smoke:mvp": "tsx src/cli/smoke-mvp.ts",
-    "release:check": "npm run build && npm run smoke:phase0 && npm run smoke:markers && npm run smoke:expectations && npm run smoke:mvp && npm pack"
+    "release:check": "npm run build && npm run smoke:phase0 && npm run smoke:markers && npm run smoke:expectations && npm run smoke:daemon && npm run smoke:verify && npm run smoke:mvp && npm pack"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.21.0",
-    "@muathzaher/clawflow": "^0.1.0",
     "playwright": "^1.56.0"
   },
+  "overrides": {
+    "ip-address": "^10.2.0"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.21.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.21.0",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"

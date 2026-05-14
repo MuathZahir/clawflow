@@ -22,6 +22,8 @@ import type {
   FixAttempt,
   ExpectedSignal,
   FailureSignal,
+  FlowAction,
+  FlowRunResult,
   Issue,
   IssueBundle,
   IssueBundleSummary,
@@ -86,6 +88,10 @@ export class FlowFixCore {
     const session = await this.browserRuntime.stopSession(sessionId);
     this.expectationEvaluator.evaluateSession(sessionId);
     return session;
+  }
+
+  async runFlowActions(sessionId: string, actions: FlowAction[]): Promise<FlowRunResult> {
+    return this.browserRuntime.runFlowActions(sessionId, actions);
   }
 
   getSession(sessionId: string): Session {
@@ -389,7 +395,7 @@ export class FlowFixCore {
     const evaluation = issue.type === "feature_expectation_failed"
       ? this.store.listExpectationEvaluations({ sessionId: issue.session_id }).find((candidate) => candidate.issue_id === issue.id)
       : undefined;
-    const minimizationContext = buildMinimizationContext(issue, evaluation);
+    const minimizationContext = buildMinimizationContext(issue, evaluation, this.store.getEvents(issue.session_id));
     const originalStepCount = repro.steps.length;
     let steps = [...repro.steps];
     let attemptedRemovals = 0;
@@ -464,6 +470,10 @@ function canTryRemoveStep(step: ReproStep, context: ReproMinimizationContext): b
     return false;
   }
 
+  if (step.action === "fill") {
+    return false;
+  }
+
   const sourceSeq = step.source_event_seq;
   if (!sourceSeq) {
     return false;
@@ -482,7 +492,8 @@ function canTryRemoveStep(step: ReproStep, context: ReproMinimizationContext): b
 
 function buildMinimizationContext(
   issue: Issue,
-  evaluation: ExpectationEvaluation | undefined
+  evaluation: ExpectationEvaluation | undefined,
+  events: SessionEvent[]
 ): ReproMinimizationContext {
   const protectedSeqs = new Set<number>();
 
@@ -495,8 +506,18 @@ function buildMinimizationContext(
     };
   }
 
-  if (evaluation.matched_trigger_seq) {
-    protectedSeqs.add(evaluation.matched_trigger_seq);
+  const matchedTriggerSeq = evaluation.matched_trigger_seq;
+  if (matchedTriggerSeq) {
+    protectedSeqs.add(matchedTriggerSeq);
+    const triggerEvent = events.find((event) => event.seq === matchedTriggerSeq);
+    if (triggerEvent?.type === "runtime_marker") {
+      const precedingAction = [...events]
+        .filter((event) => event.seq < matchedTriggerSeq && (event.type === "click" || event.type === "input"))
+        .sort((left, right) => right.seq - left.seq)[0];
+      if (precedingAction) {
+        protectedSeqs.add(precedingAction.seq);
+      }
+    }
   }
 
   for (const signal of [...evaluation.satisfied_signals, ...evaluation.failure_signals]) {

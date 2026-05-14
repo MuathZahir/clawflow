@@ -18,7 +18,7 @@ This repo currently implements the Phase 0/early Phase 1 browser-evidence core:
 - Strict app-level runtime marker capture from `[clawflow:marker]` console info/log/debug events, with schema validation and marker data redaction.
 - Marker-triggered screenshot/DOM/aria checkpoints when a valid marker sets `data.capture_evidence === true`, with rate limits and `related_event_seq` linkage.
 - Backend runtime marker ingest with the same validation/redaction rules, so frontend and backend checkpoints can share one session timeline.
-- Persistent feature expectation contracts and expectation evaluation records in the local store.
+- Persistent feature expectation contracts and expectation evaluation records in the local store, with a simple marker-sequence expectation format for the default path.
 - Expectation evaluation for marker, network, URL, visible-text, element, frontend-error, and failed-API signals.
 - `feature_expectation_failed` issue creation with expectation/evaluation context in issue bundles.
 - Agent-facing issue bundle summaries with diagnosis, missing signals, observed markers, likely fix area hints, repro pointer, and next actions.
@@ -26,6 +26,7 @@ This repo currently implements the Phase 0/early Phase 1 browser-evidence core:
 - Repro minimization for removable setup and nonessential in-flow action steps, with each accepted removal validated by the 3-run failure gate.
 - Repro quality gates that rerun generated repros 3 times, compute `flake_score`, and reject repros that fail fewer than 2 of 3 attempts.
 - Fix attempt records with patch artifact capture, manual repro validation results, validation status, and rollback status, without mutating the workspace.
+- One-command CLI verification for real app URLs with marker expectation files, scripted flows, issue bundles, and repro generation.
 - Rule-based issue detection for:
   - `uncaught_frontend_error`
   - `failed_api_request`
@@ -74,6 +75,12 @@ Runtime requirements:
 - npm.
 - Playwright Chromium.
 
+MCP server users also need the optional MCP SDK peer installed in the project or global environment that launches `clawflow mcp`:
+
+```bash
+npm i @modelcontextprotocol/sdk
+```
+
 If this machine does not already have the Playwright Chromium runtime installed, install it once:
 
 ```bash
@@ -102,6 +109,7 @@ Examples:
 
 ```bash
 clawflow session check-app-url --base-url http://127.0.0.1:3100
+clawflow verify --base-url http://127.0.0.1:3100 --expect-markers markers.json --agent-browser
 clawflow session start --base-url http://127.0.0.1:3100 --headed --record-video
 clawflow expectation create --session-id ses_xxx --file expectation.json
 clawflow session complete --session-id ses_xxx
@@ -120,6 +128,61 @@ agent-browser --cdp <browser_cdp_port> wait --load networkidle
 ```
 
 Do not use plain `agent-browser open <url>` for Clawflow validation, because that may create an unrelated browser session that Clawflow cannot observe.
+
+For autonomous agent verification, use `clawflow verify --agent-browser` with a marker expectation file. This starts the Clawflow-observed browser, attaches the expectation, checks the CDP target, and returns the `agent-browser` commands to use next:
+
+```bash
+clawflow verify \
+  --base-url http://127.0.0.1:3100 \
+  --expect-title "Team Settings" \
+  --expect-markers markers.json \
+  --agent-browser
+```
+
+`verify` includes an `app_identity` block with the inspected page title, final URL, command cwd, and any identity warning. Use `--expect-title` when a reused local port might be serving the wrong app; a mismatch fails before Clawflow opens a browser session.
+
+The default expectation file is intentionally small and explicit. Clawflow does not infer this contract; the agent declares the markers that must run:
+
+```json
+{
+  "feature": "invite_teammates",
+  "intent": "A user can invite a teammate and see confirmation.",
+  "expect": [
+    "invite.submit.started",
+    "invite.submit.api_succeeded",
+    "invite.submit.success_visible"
+  ],
+  "fail_on": ["invite.submit.failed"]
+}
+```
+
+After driving the browser with `agent-browser`, complete the session:
+
+```bash
+clawflow session complete --session-id ses_xxx
+```
+
+Then inspect issues and generate repros as needed:
+
+```bash
+clawflow issue list --session-id ses_xxx
+clawflow issue bundle --issue-id iss_xxx
+clawflow issue generate-repro --issue-id iss_xxx
+```
+
+Flow files remain available for deterministic smoke tests and fixture-style replay. They can be either an array or an object with an `actions` array:
+
+```json
+{
+  "actions": [
+    { "action": "fill", "locator": { "kind": "testId", "testId": "invite-email" }, "value": "teammate@example.test" },
+    { "action": "click", "locator": { "kind": "testId", "testId": "invite-submit" } },
+    { "action": "wait", "ms": 500 }
+  ]
+}
+```
+
+`verify --agent-browser` returns an inconclusive handoff result with `session`, `cdp_check`, `expectation`, and `agent_browser` commands. `verify --flow-file` returns a JSON verdict of `passed`, `failed`, or `inconclusive`, plus completed-session evidence and generated repros if `--generate-repro` was provided.
 
 Maintainer-only repo-local fallback when you are working on Clawflow itself:
 
@@ -183,6 +246,7 @@ npm run demo:invite
 npm run smoke:phase0
 npm run smoke:markers
 npm run smoke:expectations
+npm run smoke:verify
 npm run smoke:mvp
 npm run release:check
 ```
@@ -194,6 +258,8 @@ npm run release:check
 `npm run smoke:markers` starts a local marker page, verifies that strict frontend and backend runtime markers are persisted, verifies ordinary `console.info` output is ignored, verifies unsafe marker data is redacted or dropped, verifies `capture_evidence: true` creates marker-linked screenshot/DOM/aria checkpoints, runs a loose expectation-creation latency check, and exercises feature expectation/evaluation store persistence.
 
 `npm run smoke:expectations` starts a local invite-flow page, registers an expectation, verifies that missing success markers/text create `feature_expectation_failed`, generates a minimized expectation-aware repro, proves removable pre-trigger and nonessential in-flow clicks are dropped while the trigger click remains, and verifies the repro fails against the broken app.
+
+`npm run smoke:verify` starts a local invite-flow page, runs the packaged `clawflow verify --expect-markers` flow against it, proves the command reports an expectation failure with a bundle summary, verifies CDP target matching, and verifies generated repro steps preserve scripted fill values.
 
 `npm run smoke:mvp` runs the complete local MVP loop: detect an invite-flow expectation failure, return an agent-facing bundle summary, generate a repro, record a manual patch artifact, flip the demo app to fixed behavior, rerun the repro, and store a passing validation result on the fix attempt.
 
@@ -241,6 +307,7 @@ src/
   cli/smoke-markers.ts           Smoke test for runtime markers and expectation store persistence.
   cli/smoke-mvp.ts               End-to-end smoke test for the complete local MVP loop.
   cli/smoke-phase0.ts            End-to-end smoke test for the current loop.
+  cli/smoke-verify.ts            Smoke test for one-command CLI verification.
   cli/start-session.ts           CLI wrapper for managed sessions.
   core/flowfix-core.ts           Main application facade used by API, MCP, and CLI.
   detection/issue-detector.ts    Rule-based issue detector.
@@ -337,6 +404,8 @@ agent-browser --cdp <browser_cdp_port> click @e2
 
 Every browser command in that validation run must use the same `--cdp <browser_cdp_port>` value. A separate unrelated browser session is not captured.
 
+`flow.json` action replay is a deterministic fallback for smoke tests and simple fixtures. For real agent validation, prefer `agent-browser` attached to the Clawflow CDP port.
+
 ## Control API
 
 Start the local API:
@@ -360,6 +429,7 @@ Routes:
 - `GET /sessions/:session_id`
 - `POST /sessions/:session_id/complete`
 - `POST /sessions/:session_id/stop`
+- `POST /sessions/:session_id/actions/run`
 - `GET /sessions/:session_id/issues`
 - `GET /sessions/:session_id/artifacts`
 - `POST /sessions/:session_id/notes`

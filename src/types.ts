@@ -193,6 +193,17 @@ export type ReproStep =
   | { action: "click"; locator: LocatorPlan; source_event_seq?: number }
   | { action: "fill"; locator: LocatorPlan; value: string; source_event_seq?: number };
 
+export type FlowAction =
+  | { action: "navigate"; url: string }
+  | { action: "click"; locator: LocatorPlan }
+  | { action: "fill"; locator: LocatorPlan; value: string }
+  | { action: "wait"; ms?: number; load_state?: "load" | "domcontentloaded" | "networkidle" };
+
+export interface FlowRunResult {
+  session_id: string;
+  actions_run: number;
+}
+
 export type ReproAssertion =
   | { kind: "no_page_errors" }
   | { kind: "no_failed_response"; urlIncludes: string; statusAtLeast: number }

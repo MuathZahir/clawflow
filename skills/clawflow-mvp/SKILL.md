@@ -190,13 +190,71 @@ console.info("[clawflow:marker]", JSON.stringify({
 }));
 ```
 
-2. Check the app URL:
+2. Create a small marker expectation file. This is the default expectation surface; do not generate or infer it from diffs:
+
+```json
+{
+  "feature": "invite_teammates",
+  "intent": "A user can invite a teammate and see confirmation.",
+  "expect": [
+    "invite.submit.started",
+    "invite.submit.api_succeeded",
+    "invite.submit.success_visible"
+  ],
+  "fail_on": ["invite.submit.failed"]
+}
+```
+
+3. Prefer agent-browser verification for autonomous testing. Start the Clawflow-observed browser and request a CDP handoff:
+
+```bash
+clawflow verify --base-url http://127.0.0.1:3100 --expect-title "Team Settings" --expect-markers markers.json --agent-browser
+```
+
+The `verify --agent-browser` output includes `session`, `cdp_check`, `app_identity`, `expectation`, and suggested `agent_browser` commands. If `cdp_check.status` is not `matched`, treat the run as inconclusive and do not drive that browser with `agent-browser`.
+
+Use `--expect-title` when a reused local port might be serving the wrong app. A title mismatch fails before Clawflow opens a browser session.
+
+Drive the browser with the returned CDP port:
+
+```bash
+agent-browser --cdp <browser_cdp_port> snapshot -i
+agent-browser --cdp <browser_cdp_port> find testid "invite-submit" click
+agent-browser --cdp <browser_cdp_port> wait --load networkidle
+```
+
+Then complete and inspect:
+
+```bash
+clawflow session complete --session-id ses_xxx
+clawflow issue list --session-id ses_xxx
+```
+
+Use one-command scripted verification only for deterministic fixtures and smoke tests:
+
+```bash
+clawflow verify --base-url http://127.0.0.1:3100 --expect-markers markers.json --flow-file flow.json --generate-repro
+```
+
+The flow file can use test ids, labels, text, roles, or CSS selectors:
+
+```json
+{
+  "actions": [
+    { "action": "fill", "locator": { "kind": "testId", "testId": "invite-email" }, "value": "teammate@example.test" },
+    { "action": "click", "locator": { "kind": "testId", "testId": "invite-submit" } },
+    { "action": "wait", "ms": 500 }
+  ]
+}
+```
+
+4. Use the lower-level session flow only when the feature cannot be scripted or a human/tester agent must explore it. First check the app URL:
 
 ```bash
 clawflow session check-app-url --base-url http://127.0.0.1:3100
 ```
 
-3. Start a managed browser session against the app URL. Use `--headed` when a human is expected to test:
+5. Start a managed browser session against the app URL. Use `--headed` when a human is expected to test:
 
 ```bash
 clawflow session start --base-url http://127.0.0.1:3100 --headed --record-video
@@ -216,9 +274,9 @@ Then stop only that Clawflow daemon PID:
 Stop-Process -Id <pid> -Force
 ```
 
-4. Create a feature expectation with the returned `session_id`.
+6. Create a rich feature expectation with the returned `session_id` only when the simple marker expectation is not enough.
 
-Prefer an expectation JSON file:
+Rich expectation JSON remains available for visible text, URL, network, and element checks:
 
 ```json
 {
@@ -247,7 +305,7 @@ clawflow expectation create --session-id ses_xxx --file expectation.json
 
 Never pass marker names as bare strings in `triggers`, `expected_signals`, or `failure_signals`; Clawflow rejects those inputs before storage.
 
-5. Exercise the feature in the Clawflow-observed browser.
+7. Exercise the feature in the Clawflow-observed browser.
 
 For a human tester, tell the user to test in the managed browser window that Clawflow opened and wait for them to say they are done.
 
@@ -270,19 +328,19 @@ agent-browser --cdp <browser_cdp_port> find testid "invite-submit" click
 
 If `agent-browser` commands fail with local daemon/socket permission errors in a sandboxed agent environment, rerun the exact `agent-browser` command with the required local permissions. Do not switch to a separate browser as a workaround.
 
-6. Finalize the run:
+8. Finalize the run:
 
 ```bash
 clawflow session complete --session-id ses_xxx
 ```
 
-7. Then inspect issues:
+9. Then inspect issues:
 
 ```bash
 clawflow issue list --session-id ses_xxx
 ```
 
-8. For each issue, fetch the issue bundle first. Prefer `bundle.summary` for triage:
+10. For each issue, fetch the issue bundle first. Prefer `bundle.summary` for triage:
 
 - `diagnosis`
 - `observed_markers`
@@ -292,15 +350,15 @@ clawflow issue list --session-id ses_xxx
 - `next_actions`
 - `artifact_counts`
 
-9. Generate a repro if needed:
+11. Generate a repro if needed:
 
 ```bash
 clawflow issue generate-repro --issue-id iss_xxx
 ```
 
-10. Fix the app code manually in the workspace.
+12. Fix the app code manually in the workspace.
 
-11. Start and validate a fix attempt:
+13. Start and validate a fix attempt:
 
 ```bash
 clawflow fix start --issue-id iss_xxx
@@ -329,12 +387,14 @@ Required same-browser rule:
 
 Recommended autonomous flow:
 
-1. Run `session start` and parse `session.id` plus `session.browser_cdp_port`.
-2. Create or attach the expectation to `session.id`.
-3. Use `agent-browser --cdp <browser_cdp_port> snapshot -i` to discover refs.
-4. Use `agent-browser --cdp <browser_cdp_port>` for all fill/click/wait/assertion steps.
-5. Run `clawflow session complete --session-id <session.id>`.
-6. Fetch issues and bundles through Clawflow, not from `agent-browser` output alone.
+1. Prefer `clawflow verify --expect-markers ... --agent-browser` for autonomous validation.
+2. Parse `session.id`, `session.browser_cdp_port`, and `cdp_check` from the handoff response.
+3. Verify the CDP target points at the app URL before using `agent-browser`; if it does not, discard the run and start a fresh Clawflow session.
+4. Use `agent-browser --cdp <browser_cdp_port> snapshot -i` to discover refs.
+5. Use `agent-browser --cdp <browser_cdp_port>` for all fill/click/wait/assertion steps.
+6. Run `clawflow session complete --session-id <session.id>`.
+7. Fetch issues and bundles through Clawflow, not from `agent-browser` output alone.
+8. Use `--flow-file` only for deterministic fixtures and smoke tests.
 
 ## Important Rules
 
@@ -349,6 +409,8 @@ Recommended autonomous flow:
 ```bash
 clawflow daemon status
 clawflow daemon start
+clawflow verify --base-url http://127.0.0.1:3100 --expect-title "Team Settings" --expect-markers markers.json --agent-browser
+clawflow verify --base-url http://127.0.0.1:3100 --expect-markers markers.json --flow-file flow.json --generate-repro
 clawflow session check-app-url --base-url http://127.0.0.1:3100
 clawflow session start --base-url http://127.0.0.1:3100 --headed --record-video
 clawflow session complete --session-id ses_xxx

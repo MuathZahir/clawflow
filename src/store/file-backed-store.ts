@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { nowIso } from "../utils/time.js";
 import type {
@@ -131,10 +131,34 @@ export class FileBackedStore extends MemoryStore {
 
   private persist(): void {
     mkdirSync(path.dirname(this.statePath), { recursive: true });
-    const tmpPath = `${this.statePath}.tmp`;
+    const tmpPath = `${this.statePath}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`;
     writeFileSync(tmpPath, JSON.stringify(this.snapshot(), null, 2), "utf8");
-    renameSync(tmpPath, this.statePath);
+    renameWithRetry(tmpPath, this.statePath);
   }
+}
+
+function renameWithRetry(source: string, destination: string): void {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      renameSync(source, destination);
+      return;
+    } catch (error) {
+      lastError = error;
+      sleepSync(25 * (attempt + 1));
+    }
+  }
+
+  try {
+    rmSync(source, { force: true });
+  } catch {
+    // Best effort cleanup; preserve the original rename error.
+  }
+  throw lastError;
+}
+
+function sleepSync(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 function readSnapshot(statePath: string): StoreSnapshot | undefined {

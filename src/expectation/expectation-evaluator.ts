@@ -30,16 +30,23 @@ export class ExpectationEvaluator {
   }
 
   evaluateExpectation(expectation: FeatureExpectation, sessionId: string): ExpectationEvaluation {
+    const session = this.store.requireSession(sessionId);
     const events = this.store.getEvents(sessionId).sort((left, right) => left.seq - right.seq);
     const trigger = firstMatchedTrigger(expectation.triggers, events);
 
     if (!trigger) {
+      const sessionFinished = session.status === "stopped" || session.status === "failed";
+      const missingSignals = sessionFinished
+        ? expectation.expected_signals
+          .filter((signal) => signal.required !== false)
+          .map((signal) => evaluated(signal.kind, false, expectedSignalName(signal), undefined, "No trigger event was observed before the session completed."))
+        : [];
       return this.store.addExpectationEvaluation({
         expectation_id: expectation.id,
         session_id: sessionId,
-        status: events.length > 0 ? "pending" : "inconclusive",
+        status: sessionFinished ? "inconclusive" : events.length > 0 ? "pending" : "inconclusive",
         satisfied_signals: [],
-        missing_signals: [],
+        missing_signals: missingSignals,
         failure_signals: []
       });
     }
@@ -254,6 +261,31 @@ function evaluateExpectedSignal(signal: ExpectedSignal, events: SessionEvent[]):
     return isApiLike && status >= 400 && matchesOptional(signal.url_includes, candidate.payload.url);
   });
   return evaluated(signal.kind, !event, signal.url_includes ?? signal.kind, event?.seq, event ? "Failed API request was observed." : undefined);
+}
+
+function expectedSignalName(signal: ExpectedSignal): string {
+  if (signal.kind === "marker_seen") {
+    return signal.name;
+  }
+  if (signal.kind === "marker_sequence") {
+    return signal.names.join(" -> ");
+  }
+  if (signal.kind === "visible_text") {
+    return signal.text;
+  }
+  if (signal.kind === "url_contains") {
+    return signal.value;
+  }
+  if (signal.kind === "network_success") {
+    return signal.url_includes ?? "successful network response";
+  }
+  if (signal.kind === "element_present") {
+    return signal.test_id ?? signal.selector ?? signal.text ?? "element";
+  }
+  if (signal.kind === "no_failed_api_request") {
+    return signal.url_includes ?? signal.kind;
+  }
+  return signal.kind;
 }
 
 function evaluateFailureSignal(signal: FailureSignal, events: SessionEvent[]): EvaluatedSignal {

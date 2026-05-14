@@ -8,7 +8,7 @@ import { nowIso } from "../utils/time.js";
 import { IssueDetectionService } from "../detection/issue-detector.js";
 import { parseRuntimeMarker } from "../markers/runtime-marker.js";
 import { MemoryStore } from "../store/memory-store.js";
-import type { Artifact, RuntimeMarker, Session, StartSessionInput } from "../types.js";
+import type { Artifact, FlowAction, FlowRunResult, LocatorPlan, RuntimeMarker, Session, StartSessionInput } from "../types.js";
 
 const markerPrefix = "[clawflow:marker]";
 const markerConsoleTypes = new Set(["info", "log", "debug"]);
@@ -24,6 +24,7 @@ interface ActiveBrowserSession {
 
 export class BrowserRuntimeService {
   private readonly activeSessions = new Map<string, ActiveBrowserSession>();
+  private readonly instrumentedPages = new WeakSet<Page>();
 
   constructor(
     private readonly store: MemoryStore,
@@ -53,16 +54,6 @@ export class BrowserRuntimeService {
       await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
 
       const page = await context.newPage();
-      await this.instrumentPage(session.id, page);
-      await page.goto(input.base_url, { waitUntil: "domcontentloaded" });
-      await this.captureEvidenceCheckpoint(session.id, page, artifactDir, "initial_load");
-
-      session = this.store.updateSession(session.id, {
-        status: "running",
-        browser_endpoint: `cdp://127.0.0.1:${cdpPort}`,
-        browser_cdp_url: `http://127.0.0.1:${cdpPort}`,
-        browser_cdp_port: cdpPort
-      });
       this.activeSessions.set(session.id, {
         browser,
         context,
@@ -71,8 +62,27 @@ export class BrowserRuntimeService {
         markerEvidenceCount: 0,
         lastMarkerEvidenceAt: 0
       });
+      context.on("page", (newPage) => {
+        const active = this.activeSessions.get(session.id);
+        if (active) {
+          active.page = newPage;
+        }
+        void this.instrumentPage(session.id, newPage);
+      });
+      await this.instrumentPage(session.id, page);
+      await page.goto(input.base_url, { waitUntil: "domcontentloaded" });
+      await this.closeUnobservedPages(context, page);
+      await this.captureEvidenceCheckpoint(session.id, page, artifactDir, "initial_load");
+
+      session = this.store.updateSession(session.id, {
+        status: "running",
+        browser_endpoint: `cdp://127.0.0.1:${cdpPort}`,
+        browser_cdp_url: `http://127.0.0.1:${cdpPort}`,
+        browser_cdp_port: cdpPort
+      });
       return session;
     } catch (error) {
+      this.activeSessions.delete(session.id);
       this.store.updateSession(session.id, {
         status: "failed",
         ended_at: nowIso()
@@ -109,7 +119,70 @@ export class BrowserRuntimeService {
     return this.activeSessions.get(sessionId)?.page;
   }
 
+  private async closeUnobservedPages(context: BrowserContext, observedPage: Page): Promise<void> {
+    const pages = context.pages().filter((page) => page !== observedPage);
+    await Promise.all(pages.map(async (page) => {
+      if (!page.isClosed()) {
+        await page.close();
+      }
+    }));
+  }
+
+  async runFlowActions(sessionId: string, actions: FlowAction[]): Promise<FlowRunResult> {
+    const active = this.activeSessions.get(sessionId);
+    if (!active) {
+      throw new Error(`Session ${sessionId} is not running.`);
+    }
+
+    for (const action of actions) {
+      if (action.action === "navigate") {
+        await active.page.goto(action.url, { waitUntil: "domcontentloaded" });
+        continue;
+      }
+
+      if (action.action === "click") {
+        await locatorFor(active.page, action.locator).click();
+        continue;
+      }
+
+      if (action.action === "fill") {
+        await locatorFor(active.page, action.locator).fill(action.value);
+        const event = this.store.addEvent({
+          session_id: sessionId,
+          type: "input",
+          page_id: "page_main",
+          frame_id: "frame_root",
+          severity: "info",
+          payload: {
+            ...payloadFromLocator(action.locator),
+            value: action.value,
+            value_length: action.value.length,
+            replay_value_source: "flow_file",
+            url: active.page.url()
+          }
+        });
+        this.detector.evaluateSession(sessionId);
+        this.scheduleEvidenceCheckpoint(sessionId, active.page, "after_scripted_fill", event.seq);
+        continue;
+      }
+
+      if (action.load_state) {
+        await active.page.waitForLoadState(action.load_state);
+      }
+      if (action.ms !== undefined) {
+        await active.page.waitForTimeout(action.ms);
+      }
+    }
+
+    return { session_id: sessionId, actions_run: actions.length };
+  }
+
   private async instrumentPage(sessionId: string, page: Page): Promise<void> {
+    if (this.instrumentedPages.has(page)) {
+      return;
+    }
+    this.instrumentedPages.add(page);
+
     page.on("console", (message) => this.captureConsole(sessionId, message));
     page.on("pageerror", (error) => {
       this.store.addEvent({
@@ -476,6 +549,38 @@ export class BrowserRuntimeService {
       created_at: nowIso()
     });
   }
+}
+
+function locatorFor(page: Page, locator: LocatorPlan) {
+  if (locator.kind === "role") {
+    return page.getByRole(locator.role as never, locator.name ? { name: locator.name } : undefined);
+  }
+  if (locator.kind === "label") {
+    return page.getByLabel(locator.text);
+  }
+  if (locator.kind === "text") {
+    return page.getByText(locator.text);
+  }
+  if (locator.kind === "testId") {
+    return page.getByTestId(locator.testId);
+  }
+  return page.locator(locator.selector);
+}
+
+function payloadFromLocator(locator: LocatorPlan): Record<string, unknown> {
+  if (locator.kind === "testId") {
+    return { test_id: locator.testId, selector: `[data-testid="${locator.testId.replace(/"/g, '\\"')}"]` };
+  }
+  if (locator.kind === "role") {
+    return { role: locator.role, aria_label: locator.name };
+  }
+  if (locator.kind === "label") {
+    return { label: locator.text };
+  }
+  if (locator.kind === "text") {
+    return { text: locator.text };
+  }
+  return { selector: locator.selector };
 }
 
 function isBrowserAction(value: unknown): value is { type: "click" | "input"; payload: Record<string, unknown> } {

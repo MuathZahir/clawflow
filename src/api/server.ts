@@ -1,11 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { URL } from "node:url";
 import { core } from "../core/flowfix-core.js";
+import { DAEMON_CAPABILITIES } from "../daemon/capabilities.js";
 import type {
   Artifact,
   CheckAppUrlInput,
   CreateExpectationInput,
   FeatureExpectation,
+  FlowAction,
+  LocatorPlan,
   StartSessionInput
 } from "../types.js";
 
@@ -62,7 +65,11 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   const path = trimTrailingSlash(url.pathname);
 
   if (method === "GET" && path === "/health") {
-    sendJson(response, 200, { status: "ok" });
+    sendJson(response, 200, {
+      status: "ok",
+      pid: process.pid,
+      capabilities: [...DAEMON_CAPABILITIES]
+    });
     return;
   }
 
@@ -108,10 +115,14 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   const completeMatch = path.match(/^\/sessions\/([^/]+)\/complete$/);
   if (completeMatch && method === "POST") {
     const sessionId = completeMatch[1]!;
+    const session = await core.stopSession(sessionId);
+    const issues = core.listIssues(sessionId);
+    const evaluations = core.listExpectationEvaluations({ sessionId });
     sendJson(response, 200, {
-      session: await core.stopSession(sessionId),
-      issues: core.listIssues(sessionId),
-      evaluations: core.listExpectationEvaluations({ sessionId })
+      session,
+      issues,
+      evaluations,
+      completion: sessionCompletionSummary(sessionId, evaluations, issues)
     });
     return;
   }
@@ -125,6 +136,15 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   const sessionArtifactsMatch = path.match(/^\/sessions\/([^/]+)\/artifacts$/);
   if (sessionArtifactsMatch && method === "GET") {
     sendJson(response, 200, { artifacts: core.listArtifacts("session", sessionArtifactsMatch[1]!) });
+    return;
+  }
+
+  const sessionActionsMatch = path.match(/^\/sessions\/([^/]+)\/actions\/run$/);
+  if (sessionActionsMatch && method === "POST") {
+    const body = await readJson(request);
+    sendJson(response, 200, {
+      result: await core.runFlowActions(sessionActionsMatch[1]!, parseFlowActions(body))
+    });
     return;
   }
 
@@ -369,6 +389,104 @@ function parseCreateExpectation(body: Record<string, unknown>): CreateExpectatio
     expected_signals: arrayBody(body, "expected_signals") as CreateExpectationInput["expected_signals"],
     failure_signals: optionalArrayBody(body, "failure_signals") as CreateExpectationInput["failure_signals"]
   };
+}
+
+function parseFlowActions(body: Record<string, unknown>): FlowAction[] {
+  const actions = arrayBody(body, "actions");
+  return actions.map((action, index) => parseFlowAction(action, `actions[${index}]`));
+}
+
+function parseFlowAction(value: unknown, path: string): FlowAction {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`Invalid flow ${path}: expected an object.`);
+  }
+  const action = value as Record<string, unknown>;
+  const kind = stringBody(action, "action");
+
+  if (kind === "navigate") {
+    return { action: "navigate", url: stringBody(action, "url") };
+  }
+  if (kind === "click") {
+    return { action: "click", locator: parseLocatorPlan(action.locator, `${path}.locator`) };
+  }
+  if (kind === "fill") {
+    return { action: "fill", locator: parseLocatorPlan(action.locator, `${path}.locator`), value: stringBody(action, "value") };
+  }
+  if (kind === "wait") {
+    const loadState = optionalStringBody(action, "load_state");
+    if (loadState && loadState !== "load" && loadState !== "domcontentloaded" && loadState !== "networkidle") {
+      throw new Error(`Invalid flow ${path}.load_state: expected load, domcontentloaded, or networkidle.`);
+    }
+    return {
+      action: "wait",
+      ms: optionalNumberBody(action, "ms"),
+      load_state: loadState as Extract<FlowAction, { action: "wait" }>["load_state"]
+    };
+  }
+
+  throw new Error(`Invalid flow ${path}.action: expected navigate, click, fill, or wait.`);
+}
+
+function sessionCompletionSummary(
+  sessionId: string,
+  evaluations: Array<{ status: string }>,
+  issues: unknown[]
+): Record<string, unknown> {
+  const markerCount = core.listMarkers(sessionId).length;
+  const unresolvedEvaluations = evaluations.filter((evaluation) => evaluation.status === "pending" || evaluation.status === "inconclusive");
+  const inconclusiveReason =
+    markerCount === 0 && unresolvedEvaluations.length > 0 && issues.length === 0
+      ? "No runtime markers were captured for this completed session, so Clawflow could not prove the marker expectation passed or failed."
+      : undefined;
+
+  return stripUndefined({
+    marker_count: markerCount,
+    issue_count: issues.length,
+    evaluation_count: evaluations.length,
+    pending_evaluation_count: evaluations.filter((evaluation) => evaluation.status === "pending").length,
+    inconclusive_evaluation_count: evaluations.filter((evaluation) => evaluation.status === "inconclusive").length,
+    inconclusive_reason: inconclusiveReason
+  });
+}
+
+function stripUndefined<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefined(item)) as T;
+  }
+
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .map(([key, item]) => [key, stripUndefined(item)])
+  ) as T;
+}
+
+function parseLocatorPlan(value: unknown, path: string): LocatorPlan {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`Invalid flow ${path}: expected a locator object.`);
+  }
+  const locator = value as Record<string, unknown>;
+  const kind = stringBody(locator, "kind");
+  if (kind === "role") {
+    return { kind, role: stringBody(locator, "role"), name: optionalStringBody(locator, "name") };
+  }
+  if (kind === "label") {
+    return { kind, text: stringBody(locator, "text") };
+  }
+  if (kind === "text") {
+    return { kind, text: stringBody(locator, "text") };
+  }
+  if (kind === "testId") {
+    return { kind, testId: stringBody(locator, "testId") };
+  }
+  if (kind === "css") {
+    return { kind, selector: stringBody(locator, "selector") };
+  }
+  throw new Error(`Invalid flow ${path}.kind: expected role, label, text, testId, or css.`);
 }
 
 function sendJson(response: ServerResponse, status: number, body: unknown): void {
