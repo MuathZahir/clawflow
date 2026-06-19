@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Landing-page inspiration for Clawflow</title>
+<style>
+  :root{
+    --bg:#faf9f6; --card:#ffffff; --ink:#16180f; --soft:#5d6052; --faint:#8b8d80;
+    --line:#e7e4d8; --accent:#5a7a14; --accent-bg:#eef4dd; --warn:#a8651a; --warn-bg:#fbf0e0;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  header.top{padding:64px 0 36px;border-bottom:1px solid var(--line);}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-0.025em;margin:14px 0 16px;max-width:20ch;}
+  .lede{font-size:17px;color:var(--soft);max-width:62ch;}
+  .lede b{color:var(--ink);font-weight:600;}
+
+  .moves{margin:38px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;box-shadow:0 14px 40px -30px #000;}
+  .moves h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-family:var(--mono);margin-bottom:18px;}
+  .moves ol{list-style:none;counter-reset:m;display:grid;grid-template-columns:1fr 1fr;gap:16px 30px;}
+  @media(max-width:760px){.moves ol{grid-template-columns:1fr;}}
+  .moves li{counter-increment:m;position:relative;padding-left:42px;font-size:14.5px;color:var(--soft);}
+  .moves li::before{content:counter(m);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:8px;background:var(--accent-bg);color:var(--accent);font-family:var(--mono);font-weight:700;font-size:13px;display:grid;place-items:center;}
+  .moves li b{color:var(--ink);font-weight:600;}
+  .moves li .ref{font-family:var(--mono);font-size:11.5px;color:var(--faint);}
+
+  section.grp{padding:52px 0 8px;}
+  .grp-head{display:flex;align-items:baseline;gap:14px;margin-bottom:26px;}
+  .grp-head h3{font-size:22px;letter-spacing:-0.01em;}
+  .grp-head .note{font-size:13.5px;color:var(--faint);}
+
+  .card{display:grid;grid-template-columns:minmax(0,440px) 1fr;gap:30px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:24px;box-shadow:0 14px 40px -32px #000;}
+  @media(max-width:840px){.card{grid-template-columns:1fr;}}
+  .shot{position:relative;border-radius:11px;overflow:hidden;border:1px solid var(--line);display:block;background:#0d0d0d;}
+  .shot img{width:100%;display:block;transition:transform .4s cubic-bezier(.2,.8,.2,1);}
+  .shot:hover img{transform:scale(1.03);}
+  .shot .zoom{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-family:var(--mono);padding:4px 9px;border-radius:6px;backdrop-filter:blur(4px);opacity:0;transition:opacity .25s;}
+  .shot:hover .zoom{opacity:1;}
+
+  .body .app{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .body .app .name{font-size:18px;font-weight:700;letter-spacing:-0.01em;}
+  .body .app .tag{font-family:var(--mono);font-size:11px;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:100px;padding:2px 10px;}
+  .body .quote{font-size:13.5px;color:var(--faint);font-style:italic;margin-bottom:16px;}
+  .blk{margin-top:14px;}
+  .blk .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:7px;}
+  .blk.best .lbl{color:var(--accent);}
+  .blk.use .lbl{color:var(--warn);}
+  .blk ul{list-style:none;}
+  .blk li{position:relative;padding-left:20px;font-size:14px;color:var(--soft);margin:6px 0;}
+  .blk.best li::before{content:"▸";position:absolute;left:0;color:var(--accent);}
+  .blk.use li::before{content:"→";position:absolute;left:0;color:var(--warn);}
+  .blk li b{color:var(--ink);font-weight:600;}
+  .mob{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:12.5px;color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s;}
+  .mob:hover{border-color:var(--accent);}
+
+  .avoid{background:var(--warn-bg);border:1px solid #ecd9bd;border-radius:16px;padding:24px 26px;margin:30px 0 60px;}
+  .avoid h3{font-size:16px;margin-bottom:8px;color:var(--warn);}
+  .avoid p{font-size:14.5px;color:#6b5325;max-width:78ch;}
+  .avoid p b{color:#4a3a18;}
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Mobbin · web · landing-page inspiration</div>
+    <h1>Making the Clawflow landing page less flat.</h1>
+    <p class="lede">Eight real dev-tool homepages, analyzed for what gives them depth. Your page already has good bones — dark canvas, lime accent, the animated Stage. The recurring lesson below: <b>flatness almost always comes from a text-only hero with no product visual and a timid type scale.</b> Click any screenshot to open it full-size; each links back to Mobbin.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="moves">
+    <h2>Top 5 moves for Clawflow</h2>
+    <ol>
+      <li><b>Put a real product visual in the hero.</b> Promote a static version of your Stage terminal + criteria panel up near the headline. <span class="ref">— Linear, StackAI, Framer, Plain all anchor on the product itself.</span></li>
+      <li><b>Go bigger and tighter on the headline.</b> Push display type larger with negative letter-spacing; shrink the sub for a stronger ratio. <span class="ref">— Linear, Plain, Framer.</span></li>
+      <li><b>Float on-brand motifs in the hero background.</b> Faint ✓ / ✗ glyphs and dots tie directly to your pass/fail theme. <span class="ref">— Plain's scattered shapes.</span></li>
+      <li><b>Add one big hit of color + a scannable benefit row.</b> A saturated gradient bloom behind the product, plus a 3-icon proof strip under the CTA. <span class="ref">— Framer's gradient, Plain's icon row.</span></li>
+      <li><b>Draw a guiding flow.</b> A faint connector from headline → install → product, echoing your "trace the exact failed step" motif. <span class="ref">— GitHub's glowing path line.</span></li>
+    </ol>
+  </div>
+
+  <!-- ============ GROUP 1 ============ -->
+  <section class="grp">
+    <div class="grp-head">
+      <h3>Closest to Clawflow — dark dev-tool heroes</h3>
+      <span class="note">Same palette family. Steal directly.</span>
+    </div>
+
+    <!-- LINEAR -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/vGBRNLuW" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/vGBRNLuW" alt="Linear landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">Linear</span><span class="tag">dark · product-led</span></div>
+        <div class="quote">"The product development system for teams and agents"</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>Massive, tight display type</b> on two lines (~80px) with a tiny sub beneath — a dramatic type-scale ratio that does all the hierarchy work.</li>
+            <li><b>The real product UI anchors the page</b> directly under the hero, fading up out of black via a soft gradient. You see the actual tool in the first second — zero abstraction.</li>
+            <li><b>Restrained palette:</b> near-black, white, one accent dot. The product screenshot is allowed to be the only color.</li>
+            <li><b>Editorial inline link</b> ("Issue tracking is dead · linear.app/next") with a status dot — a low-key hook that adds personality.</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li><b>This is your single biggest lever.</b> Your hero is text + install only. You already built the perfect hero image — the Stage's terminal + pass/fail criteria panel. Drop a static version of it directly under the headline.</li>
+            <li>The <b>fade-from-black gradient</b> on the product image is a cheap, high-impact depth trick — apply it to your terminal frame.</li>
+            <li>Bump the headline size and tighten <code>letter-spacing</code> past your current −0.03em for more punch.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/18191caa-a25c-4c43-a7d2-0f6e52b444b1" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+
+    <!-- GITHUB -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/polAPqlR" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/polAPqlR" alt="GitHub landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">GitHub</span><span class="tag">dark · cinematic</span></div>
+        <div class="quote">"Let's build from here"</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>Full-bleed cinematic scene:</b> a planet's glowing horizon on the left, a craft on the right, deep-space gradient. The headline lives inside a real 3D environment rather than on a flat panel.</li>
+            <li><b>A thin glowing path line</b> traces from the top down into the email field — literal wayfinding that pulls the eye to the CTA.</li>
+            <li><b>Left-aligned hero</b> gives the headline weight and frees the right side for the art.</li>
+            <li>Inline email capture with a <b>primary + secondary CTA</b> for two audiences.</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li>Your aurora is the same instinct but too timid. <b>Push the contrast</b> — give the headline a real "environment" (a brighter horizon glow, or a faint terminal-grid that recedes into depth).</li>
+            <li>Adopt the <b>guiding line</b>: a faint connector from headline → install command, echoing your "trace the step that failed" idea.</li>
+            <li>Consider a <b>left-aligned hero variant</b> so a product visual can sit to the right.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/f67f687e-40a7-416c-a7eb-891ef56e4bcf" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+
+    <!-- PLAIN -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/vW7bp5tq" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/vW7bp5tq" alt="Plain landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">Plain</span><span class="tag">dark · playful</span></div>
+        <div class="quote">"Customer support for developer tools"</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>Enormous centered headline</b> that nearly spans the viewport — total dominance, nothing competes.</li>
+            <li><b>Floating "pac-man"/confetti shapes</b> scattered across the dark canvas in muted brand colors. They add life and motion potential without fighting the text.</li>
+            <li><b>A three-item benefit row</b> with small icons ("Set up in less than 5 mins · Built for seamless integration · Transparently priced") — instant scannable proof under the CTA.</li>
+            <li><b>Product UI peeks from the bottom edge</b>, inviting the scroll and showing the real thing.</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li>The scattered-shapes idea is <b>perfect for your brand</b>: float faint ✓ / ✗ marks, dots, or check glyphs in the hero background — directly on-theme with pass/fail, and it kills flatness cheaply.</li>
+            <li>Add a <b>3-icon benefit row</b> under the install command, e.g. "Works with any agent · Names the exact failed step · Leaves a test behind."</li>
+            <li>Let your <b>Stage terminal peek from the bottom</b> of the hero to draw users into the scroll.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/e2cb770b-cfd1-4e4f-8ef0-1d88cf7ffa23" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROUP 2 ============ -->
+  <section class="grp">
+    <div class="grp-head">
+      <h3>Product-visual treatment</h3>
+      <span class="note">How to present the screenshot itself with depth.</span>
+    </div>
+
+    <!-- STACKAI -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/XzrKegfB" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/XzrKegfB" alt="StackAI landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">StackAI</span><span class="tag">light · perspective</span></div>
+        <div class="quote">"From process to AI agent, in minutes"</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>3D-perspective product shot</b> tilted slightly, floating with a soft drop shadow — strong depth even on a plain white page.</li>
+            <li>The <b>connector line between nodes</b> in the screenshot mirrors the "orchestration" message — the visual proves the claim.</li>
+            <li>Tight centered hero with <b>two contrasting CTAs</b> (solid + ghost).</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li>Present your terminal/criteria panel on a <b>slight tilt with a strong shadow + the lime glow</b> you already have in CSS — instant depth.</li>
+            <li>Lean into <b>"the visual proves the claim"</b>: your criteria pass/fail UI literally demonstrates the product's value, so it earns the hero slot.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/00877e31-4b84-477f-844f-000bb4b4405e" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+
+    <!-- FRAMER -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/lU3BJlsK" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/lU3BJlsK" alt="Framer landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">Framer</span><span class="tag">light · high-energy</span></div>
+        <div class="quote">"You've never made a website this fast before. Really."</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>Ultra-bold oversized headline</b> with the CTA ("Try for free ›") set inline in blue as part of the headline — impossible to miss.</li>
+            <li><b>One vivid rainbow gradient</b> blooms behind the browser mockup — a single hit of color against an otherwise black-and-white page. High contrast = high energy.</li>
+            <li>The product window is <b>oversized and bleeds off the bottom</b>, dominating the lower half — reads as confident.</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li><b>Color discipline + one big hit:</b> add a single saturated gradient bloom behind your product visual using the verify-green / cyan / amber vars you already defined — "wow" without diluting the palette.</li>
+            <li>Make a key word an <b>oversized colored focal point</b> — your "checks." could be the Framer-style hero accent.</li>
+            <li>Let the product frame <b>bleed off an edge</b> instead of sitting in a tidy box.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/4bc723ef-71bf-4921-8e25-e857f8dee5a8" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GROUP 3 ============ -->
+  <section class="grp">
+    <div class="grp-head">
+      <h3>Distinctive-visual contrast</h3>
+      <span class="note">A different lever — bespoke art over screenshots.</span>
+    </div>
+
+    <!-- TIKTOK -->
+    <div class="card">
+      <a class="shot" href="https://mobbin.com/api/mcp/short/5quf9t9K" target="_blank" rel="noopener">
+        <img src="https://mobbin.com/api/mcp/short/5quf9t9K" alt="TikTok for Developers landing page" />
+        <span class="zoom">↗ enlarge</span>
+      </a>
+      <div class="body">
+        <div class="app"><span class="name">TikTok for Developers</span><span class="tag">light · illustrated</span></div>
+        <div class="quote">"Build tools for creators, researchers, and communities"</div>
+        <div class="blk best">
+          <div class="lbl">Best elements</div>
+          <ul>
+            <li><b>Custom hand-drawn illustration</b> with pops of brand color (teal/pink) — warm and human, differentiating from the sea of screenshot-heavy dev pages.</li>
+            <li>Compact left-aligned hero with a <b>single decisive CTA</b>.</li>
+          </ul>
+        </div>
+        <div class="blk use">
+          <div class="lbl">Use for Clawflow</div>
+          <ul>
+            <li>Probably not your main direction (you want technical credibility), but the takeaway holds: <b>a distinctive custom visual beats a generic stock one.</b></li>
+            <li>Your hand-built SVG pillars already do this — <b>lean further into bespoke iconography</b> around the claw + check motif so the brand feels authored, not templated.</li>
+          </ul>
+        </div>
+        <a class="mob" href="https://mobbin.com/screens/53118b1d-1452-4539-a95d-96ccd5f0fcbc" target="_blank" rel="noopener">View on Mobbin ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="avoid">
+    <h3>⚠ The flat baseline to avoid</h3>
+    <p>Two results (<b>v0</b> and <b>Lovable</b>) showed AI-generated "StreamLine" / "CodeCraft" landing pages — the generic look: a perfectly symmetrical centered stack, low type contrast, and an empty gray product box. That's what "flat" reads as. Your page already beats it; every move above is about pushing further toward the Linear / Plain end of the spectrum — <b>real product, bold type, depth, one hit of color.</b></p>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap">8 screens · curated from Mobbin · 2026-06-19 · click any shot to open full-size</div>
+</footer>
+
+</body>
+</html>
