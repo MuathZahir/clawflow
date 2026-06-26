@@ -3,8 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Clawflow — your agent says it works. Clawflow checks.</title>
+<title>Clawflow · runtime observability for AI coding agents</title>
 <meta name="description" content="Your agent builds a feature, declares what success means, tests it, and Clawflow shows exactly which step passed or failed." />
+<meta name="theme-color" content="#0a0b09" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0b09'/%3E%3Cg stroke='%23b8ff2e' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none'/%3E%3Cpath d='M16 3.5v6M16 22.5v6M3.5 16h6M22.5 16h6'/%3E%3C/g%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Clawflow · runtime observability for AI coding agents" />
+<meta property="og:description" content="Your agent builds a feature, declares what success means, tests it, and Clawflow shows exactly which step passed or failed." />
+<meta property="og:url" content="https://github.com/muathzahir/clawflow" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Clawflow · runtime observability for AI coding agents" />
+<meta name="twitter:description" content="Your agent builds a feature, declares what success means, tests it, and Clawflow shows exactly which step passed or failed." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -64,7 +73,7 @@
       radial-gradient(440px 300px at 34% 34%, color-mix(in srgb,var(--verify) 22%, transparent), transparent 70%),
       radial-gradient(380px 280px at 70% 46%, color-mix(in srgb,var(--cyan) 15%, transparent), transparent 72%),
       radial-gradient(300px 240px at 52% 60%, color-mix(in srgb,var(--amber) 9%, transparent), transparent 72%);
-    filter:blur(34px); opacity:.6; animation:auroraDrift 16s ease-in-out infinite alternate;
+    filter:blur(34px); opacity:.72; animation:auroraDrift 16s ease-in-out infinite alternate;
   }
   @keyframes auroraDrift { 0%{transform:translateX(-52%) translateY(0) scale(1);} 100%{transform:translateX(-46%) translateY(16px) scale(1.09);} }
   header .wrap > * { opacity:0; animation:upIn .85s cubic-bezier(.2,.75,.25,1) forwards; }
@@ -78,11 +87,9 @@
   .kicker { display:inline-flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:100px; padding:7px 15px; font-size:12px; color:var(--fg-dim); margin-bottom:28px; background:color-mix(in srgb,var(--ink) 60%,transparent); }
   .kicker .dot { width:7px; height:7px; border-radius:50%; background:var(--verify); box-shadow:0 0 10px var(--verify); animation:blink 2.4s infinite; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
-  h1 { font-family:var(--disp); font-weight:700; font-size:clamp(31px,4.6vw,50px); line-height:1.07; letter-spacing:-0.03em; }
-  h1 .lie { color:var(--false); position:relative; white-space:nowrap; }
-  h1 .lie::after { content:""; position:absolute; left:-2%; right:-2%; top:54%; height:4px; background:var(--false); border-radius:2px; transform:scaleX(0); transform-origin:left; animation:strike .55s 1.1s cubic-bezier(.2,.8,.2,1) forwards; }
-  @keyframes strike { to { transform:scaleX(1); } }
+  h1 { font-family:var(--disp); font-weight:700; font-size:clamp(34px,5.6vw,62px); line-height:1.03; letter-spacing:-0.04em; }
   h1 .ok { color:var(--verify); text-shadow:0 0 26px color-mix(in srgb,var(--verify) 38%,transparent); animation:okGlow 3.4s ease-in-out infinite; }
+  h1 .blind { color:var(--fg-faint); }
   @keyframes okGlow { 0%,100%{text-shadow:0 0 20px color-mix(in srgb,var(--verify) 26%,transparent);} 50%{text-shadow:0 0 40px color-mix(in srgb,var(--verify) 52%,transparent);} }
   .sub { margin:26px auto 0; max-width:40ch; font-size:17px; line-height:1.6; color:var(--fg-dim); text-wrap:balance; }
   .sub b { color:var(--fg); font-weight:500; }
@@ -93,6 +100,69 @@
   .install button:hover { color:var(--verify); }
   .install-note { margin:14px auto 0; font-size:12.5px; color:var(--fg-faint); }
   .install-note b { color:var(--fg-dim); font-weight:500; }
+
+  /* hero animation delays for new blocks */
+  header .wrap > .benefits { animation-delay:.7s; }
+  header .wrap > .hero-flow { animation-delay:.78s; }
+  header .wrap > .hero-vis { animation-delay:.88s; }
+
+  /* MOVE 3: floating pass/fail motifs behind the hero */
+  .hero-motifs { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  .hero-motifs span { position:absolute; font-family:var(--mono); font-weight:700; opacity:.14; animation:motifDrift ease-in-out infinite; }
+  .hero-motifs .ok { color:var(--verify); }
+  .hero-motifs .no { color:var(--false); }
+  .hero-motifs .dt { color:var(--cyan); }
+  @keyframes motifDrift { 0%,100%{transform:translateY(0) rotate(0);} 50%{transform:translateY(-18px) rotate(9deg);} }
+  @media (max-width:680px){ .hero-motifs { display:none; } }
+
+  /* MOVE 4: scannable benefit row */
+  .benefits { margin:26px auto 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:11px 26px; }
+  .benefit { display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--fg-dim); }
+  .benefit svg { width:15px; height:15px; color:var(--verify); flex:none; }
+  @media (max-width:560px){ .benefits { gap:9px 18px; font-size:12px; } }
+
+  /* MOVE 5: guiding flow line into the proof */
+  .hero-flow { position:relative; height:48px; margin:14px auto 2px; width:1px; }
+  .hero-flow::before { content:""; position:absolute; left:50%; top:0; bottom:6px; width:1px; transform:translateX(-50%); background:linear-gradient(var(--verify-dim),transparent); opacity:.7; }
+  .hero-flow .node { position:absolute; left:50%; bottom:0; width:7px; height:7px; border-radius:50%; transform:translateX(-50%); background:var(--verify); box-shadow:0 0 12px var(--verify); animation:blink 2.4s infinite; }
+
+  /* MOVE 1: real product visual in the hero (the failed-step money shot) */
+  .hero-vis { position:relative; max-width:780px; margin:6px auto 0; z-index:3; }
+  .hero-vis .hv-glow {
+    content:""; position:absolute; inset:-12% -6% -16%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(58% 60% at 42% 38%, color-mix(in srgb,var(--verify) 28%,transparent), transparent 70%),
+      radial-gradient(50% 55% at 80% 64%, color-mix(in srgb,var(--cyan) 18%,transparent), transparent 72%),
+      radial-gradient(46% 50% at 60% 50%, color-mix(in srgb,var(--amber) 9%,transparent), transparent 72%);
+    filter:blur(44px); opacity:.7;
+  }
+  .hv-stack { position:relative; z-index:1; display:grid; grid-template-columns:1.05fr .95fr; gap:14px; text-align:left;
+    transform:perspective(2000px) rotateX(6deg); transform-origin:center top; transition:transform .55s cubic-bezier(.2,.8,.2,1); }
+  .hero-vis:hover .hv-stack { transform:perspective(2000px) rotateX(0deg); }
+  @media (max-width:680px){ .hv-stack { grid-template-columns:1fr; transform:none; } .hero-vis:hover .hv-stack { transform:none; } }
+
+  .hv-term, .hv-crit { border-radius:13px; border:1px solid var(--line); box-shadow:0 44px 90px -54px #000, 0 0 40px -26px var(--verify); }
+  .hv-term { background:#0c0e0a; overflow:hidden; }
+  .hv-bar { display:flex; align-items:center; gap:9px; padding:9px 13px; background:var(--panel-2); border-bottom:1px solid var(--line-soft); }
+  .hv-bar .bd { display:flex; gap:5px; } .hv-bar .bd i { width:9px; height:9px; border-radius:50%; background:#34372b; }
+  .hv-bar .lb { font-size:10.5px; color:var(--fg-faint); letter-spacing:.04em; } .hv-bar .lb b { color:var(--fg-dim); font-weight:500; }
+  .hv-term-body { padding:14px 15px 15px; font-size:12px; line-height:1.72; }
+  .hv-line { white-space:pre-wrap; margin:2px 0; }
+  .hv-line .c-you { color:var(--fg); } .hv-line .c-ar { color:var(--verify); } .hv-line .c-ag { color:var(--verify); font-weight:700; }
+  .hv-line .c-ok { color:var(--verify); } .hv-line .c-dim { color:var(--fg-faint); }
+  .hv-crit { background:var(--ink-2); padding:15px 16px 16px; }
+  .hv-crit-h { font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--fg-faint); display:flex; justify-content:space-between; margin-bottom:9px; }
+  .hv-crit-h b { color:var(--verify-dim); font-weight:600; }
+  .hv-row { display:flex; align-items:center; gap:9px; padding:7px 0; font-size:12px; border-bottom:1px solid var(--line-soft); color:var(--fg-faint); }
+  .hv-row:last-of-type { border-bottom:none; }
+  .hv-row .mk { width:18px; height:18px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:700; border:1px solid var(--line); }
+  .hv-row.pass .mk { border-color:var(--verify); color:var(--verify); background:color-mix(in srgb,var(--verify) 12%,transparent); }
+  .hv-row.pass span:last-child { color:var(--fg-dim); }
+  .hv-row.fail .mk { border-color:var(--false); color:var(--false); background:color-mix(in srgb,var(--false) 12%,transparent); }
+  .hv-row.fail span:last-child { color:var(--false); }
+  .hv-report { margin-top:12px; border-radius:9px; padding:11px 12px; font-size:11.5px; background:color-mix(in srgb,var(--false) 9%,transparent); border:1px solid var(--false-dim); }
+  .hv-report .t { color:var(--false); font-weight:600; }
+  .hv-report .f { color:var(--fg-dim); margin-top:5px; line-height:1.5; } .hv-report .f b { color:var(--fg); font-weight:500; }
 
   /* ============ THE STAGE ============ */
   .stage-sec { padding:var(--sec) 0; border-top:1px solid var(--line-soft); }
@@ -108,7 +178,7 @@
   /* relative frame the narration callout is positioned within */
   .stage-body { position:relative; padding-top:74px; }
 
-  /* the single narration callout — attaches above the active zone */
+  /* the single narration callout: attaches above the active zone */
   .callout {
     position:absolute; left:50%; top:6px; transform:translateX(-50%);
     width:max-content; max-width:min(460px,90%); text-align:center;
@@ -247,9 +317,40 @@
   footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   footer a { color:var(--fg-dim); }
   footer a:hover { color:var(--verify); }
+
+  /* keyboard focus — visible ring for every interactive element */
+  a:focus-visible, button:focus-visible, .dots2 i:focus-visible {
+    outline:2px solid var(--verify); outline-offset:3px; border-radius:5px;
+  }
+
+  /* pressed feedback — a physical click on the interactive bits */
+  .install button:active { transform:translateY(1px); }
+  .ctrl-btn:active { transform:translateY(1px) scale(.985); }
+  .nav-right a:active { transform:translateY(1px); }
+
+  /* skip link — first stop for keyboard users */
+  .skip-link {
+    position:absolute; left:50%; top:-60px; transform:translateX(-50%);
+    z-index:100; background:var(--verify); color:#0c1402; font-family:var(--mono);
+    font-weight:600; font-size:13px; padding:9px 16px; border-radius:0 0 9px 9px;
+    transition:top .2s;
+  }
+  .skip-link:focus { top:0; outline:none; }
+
+  /* respect reduced-motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    *, *::before, *::after {
+      animation-duration:.001ms !important; animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+    .reveal { opacity:1; transform:none; }
+  }
 </style>
 </head>
 <body>
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <nav>
   <div class="wrap">
@@ -263,16 +364,71 @@
   </div>
 </nav>
 
+<main id="main">
+
 <header>
+  <div class="hero-motifs" aria-hidden="true">
+    <span class="ok" style="left:7%;  top:22%; font-size:26px; animation-duration:9s;">✓</span>
+    <span class="no" style="left:15%; top:64%; font-size:20px; animation-duration:11s; animation-delay:1.2s;">✗</span>
+    <span class="dt" style="left:24%; top:38%; font-size:13px; animation-duration:8s;  animation-delay:.5s;">●</span>
+    <span class="ok" style="right:9%; top:30%; font-size:22px; animation-duration:10s; animation-delay:.8s;">✓</span>
+    <span class="no" style="right:18%;top:18%; font-size:15px; animation-duration:12s; animation-delay:2s;">✗</span>
+    <span class="dt" style="right:6%; top:58%; font-size:13px; animation-duration:9s;  animation-delay:1.6s;">○</span>
+    <span class="ok" style="left:46%; top:8%;  font-size:14px; animation-duration:13s; animation-delay:.3s;">✓</span>
+  </div>
   <div class="wrap">
-    <div class="kicker"><span class="dot"></span> Runtime testing for AI coding agents</div>
-    <h1>Your agent says <span class="lie">it works.</span><br>Clawflow <span class="ok">checks.</span></h1>
-    <p class="sub">Agents declare done before it works. Clawflow makes yours prove it — and names the <b>exact step that broke</b>.</p>
+    <div class="kicker"><span class="dot"></span> Runtime observability for AI coding agents</div>
+    <h1>Your agent builds <span class="blind">blind</span>.<br>Clawflow gives it <span class="ok">sight</span>.</h1>
+    <p class="sub">Clawflow watches the feature your agent just built actually run, then hands back a step-by-step report of what passed, what failed, and <b>exactly where</b>. Your agent reads it and fixes itself.</p>
     <div class="install">
       <span><span class="prompt">$</span> <span class="cmd">npm i -g @muathzaher/clawflow</span></span>
       <button data-copy="npm i -g @muathzaher/clawflow">copy</button>
     </div>
     <p class="install-note">Free &amp; open source · works with Claude Code, Cursor, or any agent · Node 20+</p>
+
+    <div class="benefits">
+      <span class="benefit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.4 7.6 8 10 4.6-2.4 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        Works with any agent
+      </span>
+      <span class="benefit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 8v3l2 1.5"/><path d="m20 20-3.2-3.2"/></svg>
+        Names the exact failed step
+      </span>
+      <span class="benefit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M10 4v4.5L5.5 17a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 8.5V4"/><path d="M8.5 14h7"/></svg>
+        Leaves a test behind
+      </span>
+    </div>
+
+    <div class="hero-flow" aria-hidden="true"><span class="node"></span></div>
+
+    <div class="hero-vis">
+      <div class="hv-glow" aria-hidden="true"></div>
+      <div class="hv-stack">
+        <div class="hv-term">
+          <div class="hv-bar">
+            <span class="bd"><i></i><i></i><i></i></span>
+            <span class="lb"><b>agent</b> · ~/saas-app</span>
+          </div>
+          <div class="hv-term-body">
+            <div class="hv-line"><span class="c-you">you</span> <span class="c-ar">❯</span> implement signup with email + password</div>
+            <div class="hv-line"><span class="c-ag">⏺</span> Built it. Wrote what “done” means <span class="c-ok">✓</span></div>
+            <div class="hv-line"><span class="c-ag">⏺</span> <span class="c-dim">Running the feature against those criteria…</span></div>
+          </div>
+        </div>
+        <div class="hv-crit">
+          <div class="hv-crit-h"><span>Success criteria</span><b>agent-defined</b></div>
+          <div class="hv-row pass"><span class="mk">✓</span><span>auth.signup.started</span></div>
+          <div class="hv-row pass"><span class="mk">✓</span><span>auth.signup.api_succeeded</span></div>
+          <div class="hv-row fail"><span class="mk">✗</span><span>auth.session.established</span></div>
+          <div class="hv-report">
+            <div class="t">✗ auth.session.established never fired</div>
+            <div class="f">Account created, but the user was never logged in.<br>→ check the post-signup <b>session handoff</b>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -281,8 +437,8 @@
   <div class="wrap">
     <div class="stage-head">
       <div class="lbl">How it works</div>
-      <h2>From prompt to proof, in four steps.</h2>
-      <p>A real bug: signup looks done, but never logs the user in. Step through it.</p>
+      <h2>From build to report, step by step.</h2>
+      <p>A real bug: signup looks done, but never logs the user in. Watch the report catch it.</p>
     </div>
 
     <div class="stage">
@@ -302,7 +458,7 @@
           </div>
           <div class="term-body">
             <span class="tl" id="t0"><span class="pr">you</span> <span class="ar">❯</span> <span class="you">implement signup with email + password</span></span>
-            <span class="tl" id="t1"><span class="ag">⏺</span> Built it — SignupForm · POST /api/signup · sets session cookie <span class="ok">✓</span></span>
+            <span class="tl" id="t1"><span class="ag">⏺</span> Built it: SignupForm · POST /api/signup · sets session cookie <span class="ok">✓</span></span>
             <span class="tl" id="t2"><span class="ag">⏺</span> Wrote what “done” means for Clawflow <span class="dim">↓</span></span>
           </div>
         </div>
@@ -320,8 +476,8 @@
                 <div class="input">••••••••••</div>
                 <button class="btn-send"><span class="spinner"></span><span class="lbl-send">Create account</span></button>
                 <div class="confirm-slot">
-                  <div class="confirm miss"><span style="font-weight:800;color:var(--false)">✗</span> still on signup — <s>redirect to dashboard</s> never happened</div>
-                  <div class="confirm real">✓ Welcome, Muath — taking you to your dashboard…</div>
+                  <div class="confirm miss"><span style="font-weight:800;color:var(--false)">✗</span> still on signup: <s>redirect to dashboard</s> never happened</div>
+                  <div class="confirm real">✓ Welcome, Muath. Taking you to your dashboard…</div>
                 </div>
               </div>
             </div>
@@ -338,7 +494,7 @@
               </div>
               <div class="report good" id="reportGood">
                 <div class="ttl">✓ all 3 criteria passed</div>
-                <div class="chip">📄 kept as a test — <b>rep_a4f1.spec.ts</b></div>
+                <div class="chip">📄 kept as a test: <b>rep_a4f1.spec.ts</b></div>
               </div>
             </div>
           </div>
@@ -362,8 +518,8 @@
   <div class="wrap">
     <div class="why-head reveal">
       <div class="lbl">Why it matters</div>
-      <h2>Your agent can check — and fix — its own work.</h2>
-      <p>Clawflow turns “looks done” into a pass/fail signal your agent can act on — so <b>the build-test-fix loop closes itself</b>, with no one babysitting.</p>
+      <h2>Your agent can finally see its own work, and fix it.</h2>
+      <p>Clawflow turns “looks done” into a report your agent can act on, so <b>the build-test-fix loop closes itself</b>, with no one babysitting.</p>
     </div>
 
     <div class="pillars">
@@ -393,7 +549,7 @@
           </svg>
         </div>
         <h3>The loop runs on its own</h3>
-        <p>Build, verify, fix, re-verify — automatically, until every criterion passes.</p>
+        <p>Build, verify, fix, re-verify. Automatically, until every criterion passes.</p>
       </div>
 
       <div class="pillar reveal">
@@ -415,7 +571,7 @@
           </svg>
         </div>
         <h3>“Done” actually means done</h3>
-        <p>Each feature ships proven against its criteria — with a test left behind to keep it that way.</p>
+        <p>Each feature ships proven against its criteria, with a test left behind to keep it that way.</p>
       </div>
     </div>
   </div>
@@ -425,7 +581,6 @@
 <section class="final" id="install">
   <div class="wrap">
     <h2>Stop shipping features your agent never really tested.</h2>
-    <div class="honest"><b>Early and honest:</b> Clawflow is v0.1. It checks local web features your agent just built — no hosted CI or dashboard yet. It does one thing well: catch what doesn't work, and prove the fix.</div>
     <div class="install">
       <span><span class="prompt">$</span> <span class="cmd">npm i -g @muathzaher/clawflow</span></span>
       <button data-copy="npm i -g @muathzaher/clawflow">copy</button>
@@ -433,9 +588,11 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <div class="wrap">
-    <span>clawflow — runtime checks for coding agents.</span>
+    <span>clawflow · runtime checks for coding agents.</span>
     <span><a href="https://github.com/muathzahir/clawflow">GitHub</a> · <a href="https://www.npmjs.com/package/@muathzaher/clawflow">npm</a> · MIT</span>
   </div>
 </footer>
@@ -453,9 +610,9 @@
     { tag:"Build",    txt:"You ask your agent for a feature.",                      zone:"term"  },
     { tag:"Build",    txt:"Your agent builds it.",                                  zone:"term"  },
     { tag:"Define",   txt:"It writes down what “done” should look like.",           zone:"panel" },
-    { tag:"Test",     txt:"It runs the feature — itself, or it hands you the browser.", zone:"panel" },
+    { tag:"Test",     txt:"It runs the feature itself, or hands you the browser.", zone:"panel" },
     { tag:"Pinpoint", txt:"Clawflow flags the exact step that failed.",            zone:"panel" },
-    { tag:"Pinpoint", txt:"You fix that one step — and keep the test for good.",   zone:"panel" },
+    { tag:"Pinpoint", txt:"You fix that one step and keep the test for good.",   zone:"panel" },
   ];
 
   const $ = id => document.getElementById(id);
@@ -466,7 +623,14 @@
   const tlines=[$("t0"),$("t1"),$("t2")];
   const dotsWrap=$("dots"), nextBtn=$("nextBtn"), replayBtn=$("replayBtn");
 
-  STEPS.forEach((_,i)=>{ const d=document.createElement("i"); d.onclick=()=>render(i); dotsWrap.appendChild(d); });
+  STEPS.forEach((s,i)=>{
+    const d=document.createElement("i");
+    d.tabIndex=0; d.setAttribute("role","button");
+    d.setAttribute("aria-label","Go to step "+(i+1)+": "+s.tag);
+    d.onclick=()=>render(i);
+    d.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); render(i); } };
+    dotsWrap.appendChild(d);
+  });
   const dots=[...dotsWrap.children];
 
   let step=0, sendTimer=null;
