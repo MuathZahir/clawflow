@@ -1,0 +1,15 @@
+{
+  "feature_name": "Restore support replay",
+  "intent_summary": "Restoring a replay succeeds and shows a restored confirmation.",
+  "triggers": [
+    { "kind": "click", "target": { "test_id": "support-submit" } }
+  ],
+  "expected_signals": [
+    { "kind": "visible_text", "text": "Replay restored" },
+    { "kind": "network_success", "url_includes": "/api/support/replay", "method": "POST" }
+  ],
+  "failure_signals": [
+    { "kind": "failed_api_request", "url_includes": "/api/support/replay" },
+    { "kind": "frontend_error" }
+  ]
+}

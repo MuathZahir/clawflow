@@ -1,0 +1,14 @@
+{
+  "feature_name": "Create project",
+  "intent_summary": "Creating a project renders the real project title returned by the API.",
+  "triggers": [
+    { "kind": "click", "target": { "test_id": "project-submit" } }
+  ],
+  "expected_signals": [
+    { "kind": "visible_text", "text": "Northstar Mobile Launch" },
+    { "kind": "network_success", "url_includes": "/api/projects", "method": "POST" }
+  ],
+  "failure_signals": [
+    { "kind": "frontend_error" }
+  ]
+}

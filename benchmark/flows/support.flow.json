@@ -1,0 +1,17 @@
+[
+  {
+    "action": "click",
+    "locator": {
+      "kind": "testId",
+      "testId": "support-submit"
+    }
+  },
+  {
+    "action": "wait",
+    "load_state": "networkidle"
+  },
+  {
+    "action": "wait",
+    "ms": 500
+  }
+]

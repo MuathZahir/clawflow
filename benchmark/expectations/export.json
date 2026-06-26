@@ -1,0 +1,15 @@
+{
+  "feature_name": "Queue export",
+  "intent_summary": "Queueing an export renders the row count summary without a frontend error.",
+  "triggers": [
+    { "kind": "click", "target": { "test_id": "export-submit" } }
+  ],
+  "expected_signals": [
+    { "kind": "visible_text", "text": "rows are ready for download" },
+    { "kind": "no_frontend_error" },
+    { "kind": "network_success", "url_includes": "/api/exports", "method": "POST" }
+  ],
+  "failure_signals": [
+    { "kind": "frontend_error" }
+  ]
+}

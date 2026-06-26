@@ -1,0 +1,15 @@
+{
+  "feature_name": "Upgrade checkout",
+  "intent_summary": "Upgrading navigates the user to the hosted checkout session returned by the API.",
+  "triggers": [
+    { "kind": "click", "target": { "test_id": "checkout-submit" } }
+  ],
+  "expected_signals": [
+    { "kind": "url_contains", "value": "/checkout/hosted-session" },
+    { "kind": "network_success", "url_includes": "/api/billing/checkout", "method": "POST" }
+  ],
+  "failure_signals": [
+    { "kind": "unexpected_navigation" },
+    { "kind": "frontend_error" }
+  ]
+}

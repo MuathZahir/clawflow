@@ -1,0 +1,25 @@
+[
+  {
+    "action": "fill",
+    "locator": {
+      "kind": "testId",
+      "testId": "invite-email"
+    },
+    "value": "teammate@example.com"
+  },
+  {
+    "action": "click",
+    "locator": {
+      "kind": "testId",
+      "testId": "invite-submit"
+    }
+  },
+  {
+    "action": "wait",
+    "load_state": "networkidle"
+  },
+  {
+    "action": "wait",
+    "ms": 500
+  }
+]

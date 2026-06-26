@@ -1,0 +1,48 @@
+{
+  "feature_name": "Invite teammates",
+  "intent_summary": "A user can invite a teammate and see confirmation.",
+  "triggers": [
+    {
+      "kind": "click",
+      "target": {
+        "test_id": "invite-submit"
+      }
+    }
+  ],
+  "expected_signals": [
+    {
+      "kind": "marker_seen",
+      "name": "invite.submit.started"
+    },
+    {
+      "kind": "marker_seen",
+      "name": "invite.submit.api_succeeded"
+    },
+    {
+      "kind": "marker_seen",
+      "name": "invite.submit.success_visible"
+    },
+    {
+      "kind": "visible_text",
+      "text": "Invite sent"
+    },
+    {
+      "kind": "network_success",
+      "url_includes": "/api/invites",
+      "method": "POST"
+    }
+  ],
+  "failure_signals": [
+    {
+      "kind": "marker_seen",
+      "name": "invite.submit.failed"
+    },
+    {
+      "kind": "failed_api_request",
+      "url_includes": "/api/invites"
+    },
+    {
+      "kind": "frontend_error"
+    }
+  ]
+}

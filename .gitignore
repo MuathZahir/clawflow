@@ -4,3 +4,8 @@ artifacts/
 .env
 .env.*
 *.log
+
+# Benchmark run output and internal results (harness is committed; results/workdirs are not)
+benchmark/runs/
+benchmark/impl/runs/
+benchmark/**/.expect/

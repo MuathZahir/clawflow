@@ -1,0 +1,25 @@
+[
+  {
+    "action": "fill",
+    "locator": {
+      "kind": "testId",
+      "testId": "project-name"
+    },
+    "value": "Northstar Mobile Launch"
+  },
+  {
+    "action": "click",
+    "locator": {
+      "kind": "testId",
+      "testId": "project-submit"
+    }
+  },
+  {
+    "action": "wait",
+    "load_state": "networkidle"
+  },
+  {
+    "action": "wait",
+    "ms": 500
+  }
+]
